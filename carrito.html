@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito de Reservas</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #111; color: #fff; }
+    .producto { display: flex; gap: 10px; margin-bottom: 10px; border-bottom: 1px solid #444; padding-bottom: 10px; }
+    .producto img { width: 80px; border-radius: 8px; }
+    .acciones { margin-top: 20px; }
+    button { padding: 8px 14px; border-radius: 8px; cursor: pointer; border:none; margin-right:10px;}
+    .btn-enviar { background: #0a0; color:#fff; }
+    .btn-vaciar { background: #a00; color:#fff; }
+  </style>
+</head>
+<body>
+  <h1>Carrito de Reservas</h1>
+  <div id="listaCarrito"></div>
+
+  <div class="acciones">
+    <button class="btn-enviar" id="enviarWhats">Enviar todo por WhatsApp</button>
+    <button class="btn-vaciar" id="vaciarCarrito">Vaciar carrito</button>
+  </div>
+
+  <script>
+    const lista = document.getElementById('listaCarrito');
+let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+function renderCarrito() {
+  lista.innerHTML = '';
+  let total = 0;
+  carrito.forEach((p,i)=>{
+    total += p.precio;
+    const div = document.createElement('div');
+    div.className='producto';
+    div.innerHTML = `<img src="${p.img}" alt="${p.nombre}">
+                     <div>
+                       <strong>${p.nombre}</strong><br>
+                       ${p.precioTexto}<br>
+                       ${p.desc}
+                     </div>
+                     <button onclick="eliminar(${i})">Eliminar</button>`;
+    lista.appendChild(div);
+  });
+
+  // Mostrar total
+  const totalDiv = document.createElement('div');
+  totalDiv.style.marginTop='20px';
+  totalDiv.innerHTML = `<strong>Total: S/ ${total.toFixed(2)}</strong>`;
+  lista.appendChild(totalDiv);
+}
+
+function eliminar(index){
+  carrito.splice(index,1);
+  localStorage.setItem('carrito', JSON.stringify(carrito));
+  renderCarrito();
+}
+
+document.getElementById('vaciarCarrito').addEventListener('click', ()=>{
+  carrito = [];
+  localStorage.setItem('carrito', JSON.stringify(carrito));
+  renderCarrito();
+});
+
+document.getElementById('enviarWhats').addEventListener('click', ()=>{
+  if(carrito.length===0) return alert('El carrito está vacío');
+  let mensaje = "Hola, quiero reservar estos productos:\n\n";
+  carrito.forEach((p,i)=>{
+    mensaje += `${i+1}. ${p.nombre} - ${p.precioTexto}\n`;
+  });
+  const numero = "51968406928"; // tu WhatsApp
+  const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+  window.open(url,'_blank');
+});
+
+renderCarrito();
+
+  </script>
+</body>
+</html>
